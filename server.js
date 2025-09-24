@@ -36,11 +36,20 @@ app.get('/api/contacts/search', (req, res) => {
   res.json(filtered);
 });
 
+function normalizePhone(phone) {
+  const numbers = phone.replace(/[^\d]/g, '');
+  if (numbers.length === 11 && numbers.startsWith('010')) {
+    return `${numbers.slice(0, 3)}-${numbers.slice(3, 7)}-${numbers.slice(7)}`;
+  }
+  return phone;
+}
+
 app.post('/api/contacts', (req, res) => {
   const { name, phone } = req.body;
   const contacts = readData();
   
-  const duplicate = contacts.find(contact => contact.phone === phone);
+  const normalizedPhone = normalizePhone(phone);
+  const duplicate = contacts.find(contact => contact.phone === normalizedPhone);
   if (duplicate) {
     return res.status(400).json({ error: '이미 등록된 전화번호입니다' });
   }
@@ -48,7 +57,7 @@ app.post('/api/contacts', (req, res) => {
   const newContact = {
     id: Date.now(),
     name: name,
-    phone: phone
+    phone: normalizedPhone
   };
   
   contacts.push(newContact);
@@ -66,14 +75,15 @@ app.put('/api/contacts/:id', (req, res) => {
     return res.status(404).json({ error: '연락처를 찾을 수 없습니다' });
   }
 
+  const normalizedPhone = normalizePhone(phone);
   const duplicate = contacts.find(contact => 
-    contact.phone === phone && contact.id !== id
+    contact.phone === normalizedPhone && contact.id !== id
   );
   if (duplicate) {
     return res.status(400).json({ error: '이미 등록된 전화번호입니다' });
   }
 
-  contacts[index] = { id, name, phone };
+  contacts[index] = { id, name, phone: normalizedPhone };
   writeData(contacts);
   res.json(contacts[index]);
 });

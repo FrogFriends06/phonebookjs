@@ -9,7 +9,12 @@ document.addEventListener('DOMContentLoaded', function() {
     document.getElementById('searchInput').addEventListener('input', handleSearch);
     
     document.getElementById('phone').addEventListener('input', function(e) {
-        e.target.value = e.target.value.replace(/[^0-9\-]/g, '');
+        let numbers = e.target.value.replace(/[^\d]/g, '');
+        if (numbers.length === 11 && numbers.startsWith('010')) {
+            e.target.value = `${numbers.slice(0, 3)}-${numbers.slice(3, 7)}-${numbers.slice(7)}`;
+        } else {
+            e.target.value = numbers;
+        }
     });
 });
 
